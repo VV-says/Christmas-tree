@@ -358,3 +358,33 @@ test('a steady 3, 2, 1 gesture triggers fireworks once and resets on timeout or 
   pose(4, 9000);
   assert.ok(modes.includes('SCATTER'));
 });
+test('closed fists gather the tree with thumb tucked or out, including after a pinch', () => {
+  globalThis.window = { matchMedia: () => ({ matches: false }), innerWidth: 390, innerHeight: 844 };
+  for (const photos of [true, false]) {
+    const events = [];
+    const hand = new HandController({
+      hasPhotos: () => photos,
+      onModeCommand: mode => events.push(mode),
+      onPinchGrab: () => events.push('grab'),
+      onPinchRelease: () => events.push('release'),
+      onPinchSpark: () => events.push('spark'),
+    });
+    const lm = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.55 }));
+    lm[0].y = 0.65;
+    lm[9].y = 0.50;
+    for (const tip of [8, 12, 16, 20]) lm[tip - 2].y = 0.45;
+    lm[4].x = 0.52;
+    hand._processLandmarks(lm, 1000);
+    assert.deepEqual(events, []);
+    hand._processLandmarks(lm, 1250);
+    assert.deepEqual(events, ['TREE']);
+    lm[12].y = 0.30;
+    hand._processLandmarks(lm, 2000);
+    lm[12].y = 0.55;
+    hand._processLandmarks(lm, 2100);
+    lm[4].x = 0.35;
+    hand._processLandmarks(lm, 2350);
+    assert.deepEqual(events, ['TREE', photos ? 'grab' : 'spark', 'release', 'TREE']);
+    assert.equal(hand.handState.pinching, false);
+  }
+});

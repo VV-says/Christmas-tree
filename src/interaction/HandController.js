@@ -356,7 +356,17 @@ export class HandController {
 
     let label = '移手旋转 · 远近缩放';
 
-    if (pinchRatio < 0.36) {
+    // A tucked thumb can touch the index finger in a fist. Check the whole hand first.
+    const isFist = extendedFingers === 0 && openScore < 1.18;
+    if (isFist) {
+      if (this.isPinching) {
+        this.isPinching = false;
+        this.pinchReleaseSince = 0;
+        this.onPinchRelease();
+      }
+      label = '握拳 · 聚合成树';
+      this._debounceMode('TREE', now);
+    } else if (pinchRatio < 0.36) {
       this.pinchReleaseSince = 0;
       const started = !this.isPinching;
       this.isPinching = true;
@@ -404,7 +414,7 @@ export class HandController {
     }
 
     this.handState.pinching = this.isPinching;
-    this.handState.aimFrozen = pinchRatio < 0.44 || this.isPinching;
+    this.handState.aimFrozen = !isFist && (pinchRatio < 0.44 || this.isPinching);
     this._emitLabel(label, true);
   }
 
