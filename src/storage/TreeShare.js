@@ -1,5 +1,6 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, TREE_SHARE_ENABLED } from '../config/supabase.js';
 import { normalizeImageFile } from './PhotoStore.js';
+import { requestSharedSnapshot } from './ShareReadTransport.js';
 
 export const MAX_SHARE_PHOTOS = 25;
 const IDENTITY_KEY = 'galaxy_tree_share_identity';
@@ -61,8 +62,8 @@ export function treeShareUrl(shareId, address = location.href) {
   return url.href;
 }
 
-export async function readTreeShare(shareId, { request = requestTreeShare } = {}) {
-  if (!uuid.test(shareId)) throw new Error('分享链接无效，请扫描完整的二维码');
+export async function readTreeShare(shareId, { request = requestSharedSnapshot } = {}) {
+  if (!uuid.test(shareId)) throw Object.assign(new Error('分享链接无效，请扫描完整的二维码'), { status: 400 });
   const { snapshot } = await request({ action: 'read', shareId });
   if (!Array.isArray(snapshot?.photos) || snapshot.photos.some((photo) => !photo.url)) {
     throw new Error('这份分享的照片暂时无法读取');

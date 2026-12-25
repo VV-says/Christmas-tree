@@ -2,7 +2,7 @@
 
 基于 **Three.js (WebGL2 GLSL ES 3.00)** 与 **MediaPipe Hands** 构建的互动 3D 星河粒子圣诞树，融合螺旋生长开场动画、多主题切换、可编辑冬日祝福语、圆形流金照片画廊与摄像头手势交互。
 
-- **在线体验（GitHub Pages）**：https://zwxll.github.io/galaxy-christmas-tree/
+- [在线体验（GitHub Pages）](https://vv-says.github.io/Christmas-tree/)
 
 ## 核心特性
 
@@ -32,9 +32,16 @@
 | `S` | 保存含祝福语的高清 PNG 截图 |
 | `R` / `F` | 重置视角 / 切换全屏 |
 
+## 微信分享
+
+打开「设置 → 照片 → 分享圣诞树」后可选择两种方式。
+
+- **云端分享**保留所选照片。原有 `?s=` 二维码无需更换。访客先看到树，随后载入祝福和照片。网络中断时可原地重试。两组读取地址都属于同一个 Supabase 项目，项目暂停或两组地址均不可达时，私人照片无法读取。
+- **微信轻量版**只带主题和祝福，无需请求 Supabase。文字保存在链接的 `#gift=` 部分，未加密，持有者可以阅读，不能撤销。请勿写入隐私信息。轻量版仍需要能够打开网站。
+
 ## 本地开发
 
-此副本准备发布到 VV-says/Christmas-tree。云端照片分享代码保留，但默认不向任何项目上传；配置自有 Supabase 后才能使用。GitHub Pages 的部署来源请选择 GitHub Actions。
+本仓库已连接自有的 Supabase 分享项目。开发时请用模拟数据测试，避免向正式项目上传测试照片。自行部署时请替换 `src/config/supabase.js` 中的项目地址及可公开密钥。GitHub Pages 的部署来源请选择 GitHub Actions。
 
 ### 背景音乐
 

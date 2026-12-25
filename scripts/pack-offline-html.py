@@ -26,6 +26,7 @@ js = re.sub(r'</script', r'<\\/script', js, flags=re.I)
 css = (dist / style.search(html)[1]).read_text(encoding="utf-8")
 css += "\n#btn-cam,#btn-tree-share,#btn-tree-share-manage{display:none!important}\n"
 html = re.sub(r'(?m)^\s*<link [^>]*https://cdn\.jsdelivr\.net[^>]*>\n', '\n', html)
+html = html.replace('<link rel="stylesheet" href="./fonts/tree.css" />', '')
 html = script.sub(lambda _: '<script type="module">\n' + js + '\n</script>', html)
 html = style.sub(lambda _: '<style>\n' + css + '\n</style>', html)
 output.write_text(html, encoding="utf-8")

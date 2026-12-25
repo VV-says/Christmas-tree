@@ -157,7 +157,7 @@ export class PhotoWall {
     return frameTex;
   }
 
-  addPhoto({ id, dataUrl }) {
+  addPhoto({ id, dataUrl, order }) {
     if (this.items.some((it) => it.id === id)) return;
 
     const cardGroup = new THREE.Group();
@@ -237,6 +237,7 @@ export class PhotoWall {
     this.items.push({
       id,
       dataUrl,
+      order,
       cardW: 1.10,
       cardH: 1.10,
       cardGroup,
@@ -264,6 +265,8 @@ export class PhotoWall {
       sortDepth: 0,
     });
 
+    // Shared JPEGs may finish downloading in a different order than selected.
+    if (Number.isInteger(order)) this.items.sort((a, b) => a.order - b.order);
     this._relayout();
   }
 

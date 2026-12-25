@@ -153,9 +153,12 @@ export async function renderTreeSharePoster({
 
   // 3. 底部二维码区（参考图 2 左二维码 + 右说明）
   const qrCanvas = document.createElement('canvas');
+  // Keep whole, sharp modules and a four-module quiet zone after WeChat compression.
+  const modules = QRCode.create(shareUrl, { errorCorrectionLevel: 'M' }).modules.size + 8;
+  const qrSize = Math.floor(336 / modules) * modules;
   await QRCode.toCanvas(qrCanvas, shareUrl, {
-    width: 244,
-    margin: 0,
+    width: qrSize,
+    margin: 4,
     errorCorrectionLevel: 'M',
     color: {
       dark: '#100c18',
@@ -164,9 +167,10 @@ export async function renderTreeSharePoster({
   });
 
   ctx.fillStyle = '#ffffff';
-  roundRectPath(ctx, 68, 1072, 284, 284, 20);
+  roundRectPath(ctx, 62, 1050, 336, 336, 20);
   ctx.fill();
-  ctx.drawImage(qrCanvas, 88, 1092, 244, 244);
+  ctx.drawImage(qrCanvas, Math.round(230 - qrSize / 2), Math.round(1218 - qrSize / 2));
+  ctx.translate(34, 0);
 
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
@@ -179,7 +183,7 @@ export async function renderTreeSharePoster({
     cleanSharer ? `查收「${cleanSharer}」的圣诞树` : '点亮专属星河圣诞树',
     396,
     1218,
-    W - 456
+    W - 490
   );
 
   ctx.fillStyle = 'rgba(246, 232, 218, 0.78)';
@@ -188,7 +192,7 @@ export async function renderTreeSharePoster({
     photoCount > 0 ? '旋转赏树 · 星云看照片 · 读冬日祝福' : '旋转赏树 · 赏星河粒子 · 读冬日祝福',
     396,
     1276,
-    W - 456
+    W - 490
   );
 
   ctx.fillStyle = 'rgba(246, 232, 218, 0.56)';
@@ -197,7 +201,7 @@ export async function renderTreeSharePoster({
     photoCount > 0 ? `${theme.name} · 共 ${photoCount} 张星河照片` : `${theme.name} · 专属星河祝福`,
     396,
     1324,
-    W - 456
+    W - 490
   );
 
   return canvas;

@@ -103,7 +103,10 @@ export class Controls {
 
     this.themeButtons = new Map();
     this.editingGreeting = false;
-    this.savedGreeting = (sharedTree ? sharedTree.greeting : localStorage.getItem(GREETING_STORAGE_KEY)) || DEFAULT_GREETING;
+    this.savedGreeting = sharedTree?.greeting || DEFAULT_GREETING;
+    if (!sharedTree) {
+      try { this.savedGreeting = localStorage.getItem(GREETING_STORAGE_KEY) || DEFAULT_GREETING; } catch {}
+    }
 
     this._initGreeting();
     this._initThemeDots();
@@ -115,8 +118,6 @@ export class Controls {
     this.syncFullscreenUI();
     if (sharedTree) {
       document.body.classList.add('shared-mode');
-      this.experience.setTheme(sharedTree.themeId);
-      this.applyThemeUI(this.experience.themeId);
       this.btnBlessing.classList.add('hidden');
       this.greetingEl.removeAttribute('title');
       this.greetingEl.removeAttribute('aria-label');
@@ -125,10 +126,8 @@ export class Controls {
       const makeTree = document.getElementById('make-own-tree');
       makeTree.href = treeShareUrl();
       makeTree.classList.remove('hidden');
-      for (const photo of sharedTree.photos) {
-        this.experience.photoWall.addPhoto({ id: photo.id, dataUrl: photo.url });
-      }
-      this.refreshPhotoUI();
+      this.btnPhotos.classList.add('hidden');
+      this.applySharedGreeting(sharedTree);
     } else {
       this.storedPhotosReady = this._loadStoredPhotos();
       new TreeShareDialog(() => ({
@@ -141,6 +140,23 @@ export class Controls {
     }
 
     this.setToolbarHidden(true);
+  }
+
+  applySharedGreeting(tree) {
+    this.savedGreeting = tree.greeting || DEFAULT_GREETING;
+    this.blessing = tree.blessing || { to: '', lines: [] };
+    this._initGreeting();
+    this._preloadBlessingFonts();
+    this.experience.setTheme(tree.themeId);
+    this.applyThemeUI(this.experience.themeId);
+  }
+
+  addSharedPhoto(photo, order) {
+    this.experience.photoWall.addPhoto({ id: photo.id, dataUrl: photo.url, order });
+    this.btnPhotos.classList.remove('hidden');
+    this.photoBadge.textContent = String(this.experience.photoWall.items.length);
+    this.photoBadge.classList.remove('hidden');
+    if (!this.photoModal.classList.contains('hidden')) this.refreshPhotoUI();
   }
 
   _loadBlessing() {
@@ -564,7 +580,7 @@ export class Controls {
     if (!count) {
       const empty = document.createElement('div');
       empty.className = 'photo-empty';
-      empty.textContent = '暂无挂件照片，点击「上传照片」即可添加到圣诞树。';
+      empty.textContent = this.shared ? '暂时没有可查看的照片。' : '暂无挂件照片，点击「上传照片」即可添加到圣诞树。';
       this.photoGrid.appendChild(empty);
       return;
     }
@@ -733,7 +749,7 @@ export class Controls {
       const next = this.greetingEl.textContent.replace(/\s+/g, ' ').trim();
       this.savedGreeting = next || DEFAULT_GREETING;
       this.greetingEl.textContent = this.savedGreeting;
-      localStorage.setItem(GREETING_STORAGE_KEY, this.savedGreeting);
+      try { localStorage.setItem(GREETING_STORAGE_KEY, this.savedGreeting); } catch {}
     } else {
       this.greetingEl.textContent = this.savedGreeting;
     }
@@ -842,7 +858,7 @@ export class Controls {
         sender: this.inputBlessingSender.value.trim(),
         fireworkText: this.inputBlessingFirework.value.trim(),
       };
-      localStorage.setItem(BLESSING_STORAGE_KEY, JSON.stringify(this.blessing));
+      try { localStorage.setItem(BLESSING_STORAGE_KEY, JSON.stringify(this.blessing)); } catch {}
       this.closeBlessingModal();
       if (this.experience.mode !== 'TREE') this.experience.setMode('TREE');
       if (this.experience.introCompleted) this.playIntroPoetry();

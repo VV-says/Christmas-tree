@@ -9,9 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="referrer" content="no-referrer" />
   <title>Galaxy Christmas Tree · 星河粒子圣诞树</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" />
+  <link rel="stylesheet" href="/fonts/tree.css" />
 </head>
 <body class="intro-pending">
   <canvas id="scene" aria-label="3D 星河粒子圣诞树交互画布" tabindex="0"></canvas>
@@ -227,6 +225,12 @@
   <div class="brand-mark" aria-hidden="true">✧ Galaxy Christmas Tree ✧</div>
 
   <canvas id="blessing-finale" class="blessing-finale" role="img" hidden></canvas>
+
+  <div id="share-notice" hidden>
+    <span id="share-notice-text" role="status" aria-live="polite"></span>
+    <button type="button" id="share-retry" hidden>重试</button>
+    <button type="button" id="share-dismiss" aria-label="关闭提示" hidden>×</button>
+  </div>
 
   <div id="webgl-error" class="error-overlay hidden">
     <strong id="webgl-error-title">无法启动 3D 星河场景</strong>

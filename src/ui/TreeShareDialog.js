@@ -2,6 +2,7 @@ import {
   MAX_SHARE_PHOTOS, createTreeShare, requestTreeShare, treeShareIdentity, treeShareUrl,
 } from '../storage/TreeShare.js';
 import { renderTreeSharePoster } from './TreeSharePoster.js';
+import { localGreetingUrl } from '../storage/LocalGreeting.js';
 
 const SHARER_NAME_KEY = 'galaxy_tree_sharer_name';
 
@@ -127,7 +128,7 @@ export class TreeShareDialog {
   selectPhotos() {
     this.open('分享圣诞树');
     const tree = this.getTree();
-    const note = element('p', '当前主题、祝福语和选中的照片（可选）将一起生成分享海报。拿到链接或二维码的人都能查看。', 'photo-modal-tip');
+    const note = element('p', '云端分享包含主题、祝福和选中的照片。拿到链接或二维码的人都能查看，你可以在「管理分享」中撤销。', 'photo-modal-tip');
     const sharerField = element('label', '', 'blessing-field');
     sharerField.append(element('span', '分享者署名（选填，将印在海报上）'));
     const sharerInput = element('input', '', 'blessing-input');
@@ -157,7 +158,7 @@ export class TreeShareDialog {
       const photos = tree.photos.filter((_, index) => choices[index].checked);
       const sharerName = sharerInput.value.trim();
       saveSharerName(sharerName);
-      submit.disabled = this.closeButton.disabled = sharerInput.disabled = true;
+      submit.disabled = light.disabled = this.closeButton.disabled = sharerInput.disabled = true;
       choices.forEach((choice) => { choice.disabled = true; });
       try {
         const treeCanvas = tree.captureTree?.();
@@ -177,9 +178,21 @@ export class TreeShareDialog {
       } finally {
         this.closeButton.disabled = sharerInput.disabled = false;
         choices.forEach((choice) => { choice.disabled = false; });
-        submit.disabled = false;
+        light.disabled = submit.disabled = false;
       }
     }, 'tool-btn active');
+    const light = button('微信轻量版（不含照片）', async () => {
+      try {
+        const localUrl = localGreetingUrl(tree);
+        await this.showLink(null, {
+          localUrl, greeting: tree.greeting, blessing: tree.blessing, themeId: tree.themeId,
+          sharerName: sharerInput.value.trim(), photoCount: 0,
+        });
+      } catch (error) {
+        this.status.textContent = error.message;
+      }
+    });
+    const lightNote = element('p', '轻量版把主题和祝福写进链接，无需连接照片服务。文字未加密，持链接者可读，发出后无法撤销。', 'photo-modal-tip');
     const update = () => {
       const count = choices.filter((choice) => choice.checked).length;
       if (!tree.photos.length) {
@@ -193,19 +206,17 @@ export class TreeShareDialog {
       submit.disabled = count > MAX_SHARE_PHOTOS;
     };
     grid.addEventListener('change', update);
-    actions.append(submit);
-    if (tree.photos.length) {
-      this.content.append(note, sharerField, grid, actions);
-    } else {
-      this.content.append(note, sharerField, actions);
-    }
+    actions.append(submit, light);
+    this.content.append(note, sharerField);
+    if (tree.photos.length) this.content.append(grid);
+    this.content.append(actions, lightNote);
     update();
   }
 
   async showLink(shareId, meta = {}) {
-    this.open('圣诞树分享海报');
-    const url = treeShareUrl(shareId);
-    const note = element('p', '保存海报后发送到微信，好友扫码即可观赏圣诞树与照片。', 'photo-modal-tip');
+    this.open(meta.localUrl ? '微信轻量版 · 圣诞祝福' : '圣诞树分享海报');
+    const url = meta.localUrl || treeShareUrl(shareId);
+    const note = element('p', '保存海报后发送到微信，好友扫码即可观赏。', 'photo-modal-tip');
     const field = element('input', '', 'blessing-input tree-share-link');
     field.readOnly = true;
     field.value = url;
@@ -226,6 +237,7 @@ export class TreeShareDialog {
       }
     }), open);
     this.content.append(note, field, actions);
+    if (meta.localUrl) this.content.append(element('p', '此链接只含主题和祝福，不含照片。任何收到链接的人都能阅读，无法撤销。', 'photo-modal-tip'));
     this.status.textContent = '正在合成分享海报…';
     try {
       const tree = this.getTree();
